@@ -47,8 +47,16 @@ def spanish_combined():
 section('spanish','Lengua española',spanish_combined,'https://www.gutenberg.org/browse/languages/es')
 section('fathers','Los Padres de la Iglesia',lambda:sources.book(fetch,D,[('Augustine','Confessions',3296,'en')]),'https://www.gutenberg.org/ebooks/3296')
 section('letters','Letras',lambda:sources.book(fetch,D,[('Jane Austen','Pride and Prejudice',1342,'en'),('Charles Dickens','A Christmas Carol',46,'en'),('Robert Louis Stevenson','Treasure Island',120,'en')]),'https://www.gutenberg.org/')
-section('nature','Historia natural',lambda:sources.nature(j,D),'https://images.nasa.gov/')
-section('art','Arte y cultura',lambda:sources.art(j,D),'https://www.artic.edu/collection')
+def nature_with_fallback():
+    try: return sources.nature(j,D)
+    except Exception as ex:
+        print('NASA nature',repr(ex)); return natural()+'<p class="muted">Editorial reserve selection</p>'
+def art_with_fallback():
+    try: return sources.art(j,D)
+    except Exception as ex:
+        print('Museum art',repr(ex)); return art()+'<p class="muted">Editorial reserve selection</p>'
+section('nature','Historia natural',nature_with_fallback,'https://images.nasa.gov/')
+section('art','Arte y cultura',art_with_fallback,'https://www.artic.edu/collection')
 months='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(); days='Lunes Martes Miércoles Jueves Viernes Sábado Domingo'.split(); date=f'{days[D.weekday()]}, {D.day} de {months[D.month-1]} de {D.year}'
 s=s.replace('Martes, 8 de diciembre de 2026',date).replace('Año I · Núm. 1',f'Edición · {D.isoformat()}').replace('<p class="notice">Edición de muestra · Prototype edition · Live feeds not connected</p>','')
 archive=root/'archive';archive.mkdir(exist_ok=True); (archive/(str(D)+'.html')).write_text(s.replace('</nav>','<a href="../index.html">Hoy</a></nav>')); links=''.join(f'<p><a href="archive/{p.name}">{p.stem}</a></p>' for p in sorted(archive.glob('*.html'),reverse=True)); s=s.replace('</nav>','<a href="#archivo">Archivo</a></nav>').replace('<footer>','<section id="archivo"><h2>Archivo</h2>'+links+'</section><footer>');(root/'index.html').write_text(s)
