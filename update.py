@@ -22,7 +22,8 @@ def news():
     return ''.join('<h3><a href="'+e(x.findtext('link'))+'">'+e(x.findtext('title'))+'</a></h3><p class="muted">WKBN</p>' for x in items)
 def history():
     a=j(f'https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/{D.month:02}/{D.day:02}')['events']; return ''.join('<h3>'+e(x['year'])+'</h3><p>'+e(x['text'])+'</p>' for x in a[:6])+'<p><a href="https://en.wikipedia.org/wiki/'+D.strftime('%B_')+str(D.day)+'">Wikipedia contributors</a> · CC BY-SA</p>'
-section('fe','Calendario ortodoxo',orthodox,'https://www.oca.org/readings');section('weather','El tiempo',weather,'https://weather.gov/');section('local','Noticias locales',news,'https://www.wkbn.com/');section('history','Efemérides',history,'https://en.wikipedia.org/')
+import extras
+section('fe','Calendario ortodoxo',orthodox,'https://www.oca.org/readings');section('weather','El tiempo',weather,'https://weather.gov/');section('local','Noticias locales',news,'https://www.wkbn.com/');section('history','Efemérides',lambda:extras.history(j,D),'https://en.wikipedia.org/')
 from editorial import LESSONS,FATHERS,LETTERS,NATURE,ART
 n=(D-dt.date(2026,12,9)).days
 
@@ -57,6 +58,8 @@ def art_with_fallback():
         print('Museum art',repr(ex)); return art()+'<p class="muted">Editorial reserve selection</p>'
 section('nature','Historia natural',nature_with_fallback,'https://images.nasa.gov/')
 section('art','Arte y cultura',art_with_fallback,'https://www.artic.edu/collection')
+section('sky','El cielo de hoy',lambda:extras.sky(D),'https://gml.noaa.gov/grad/solcalc/')
+section('valley','Historia del Valle',lambda:extras.valley(j,D),'https://www.loc.gov/pictures/search/?q=Youngstown%20Ohio')
 months='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(); days='Lunes Martes Miércoles Jueves Viernes Sábado Domingo'.split(); date=f'{days[D.weekday()]}, {D.day} de {months[D.month-1]} de {D.year}'
 s=s.replace('Martes, 8 de diciembre de 2026',date).replace('Año I · Núm. 1',f'Edición · {D.isoformat()}').replace('<p class="notice">Edición de muestra · Prototype edition · Live feeds not connected</p>','')
 archive=root/'archive';archive.mkdir(exist_ok=True); (archive/(str(D)+'.html')).write_text(s.replace('</nav>','<a href="../index.html">Hoy</a></nav>')); links=''.join(f'<p><a href="archive/{p.name}">{p.stem}</a></p>' for p in sorted(archive.glob('*.html'),reverse=True)); s=s.replace('</nav>','<a href="#archivo">Archivo</a></nav>').replace('<footer>','<section id="archivo"><h2>Archivo</h2>'+links+'</section><footer>');(root/'index.html').write_text(s)
