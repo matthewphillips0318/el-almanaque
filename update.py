@@ -41,7 +41,8 @@ def art():
 import sources
 
 def spanish_combined():
-    body=spanish()
+    import study
+    body=study.lesson(D)
     try: body+='<h3>Lectura literaria · avanzada</h3>'+sources.book(fetch,D,[('Miguel de Cervantes','Don Quijote',2000,'es')])
     except Exception as ex: print('Spanish literature',repr(ex))
     return body
@@ -60,6 +61,8 @@ section('nature','Historia natural',nature_with_fallback,'https://images.nasa.go
 section('art','Arte y cultura',art_with_fallback,'https://www.artic.edu/collection')
 section('sky','El cielo de hoy',lambda:extras.sky(D),'https://gml.noaa.gov/grad/solcalc/')
 section('valley','Historia del Valle',lambda:extras.valley(j,D),'https://www.loc.gov/pictures/search/?q=Youngstown%20Ohio')
+import study
+section('games','Pasatiempos',lambda:study.games(D),'https://en.wikipedia.org/wiki/Sudoku')
 months='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(); days='Lunes Martes Miércoles Jueves Viernes Sábado Domingo'.split(); date=f'{days[D.weekday()]}, {D.day} de {months[D.month-1]} de {D.year}'
 s=s.replace('Martes, 8 de diciembre de 2026',date).replace('Año I · Núm. 1',f'Edición · {D.isoformat()}').replace('<p class="notice">Edición de muestra · Prototype edition · Live feeds not connected</p>','')
 archive=root/'archive';archive.mkdir(exist_ok=True); (archive/(str(D)+'.html')).write_text(s.replace('</nav>','<a href="../index.html">Hoy</a></nav>')); links=''.join(f'<p><a href="archive/{p.name}">{p.stem}</a></p>' for p in sorted(archive.glob('*.html'),reverse=True)); s=s.replace('</nav>','<a href="#archivo">Archivo</a></nav>').replace('<footer>','<section id="archivo"><h2>Archivo</h2>'+links+'</section><footer>');(root/'index.html').write_text(s)
